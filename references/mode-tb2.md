@@ -1,13 +1,3 @@
----
-runtime_projection: true
-source_of_truth: registry/skills/external-audit-orchestrator/references/mode-tb2.md
----
-
-> Runtime projection for consumer agents.
-> First-read entrypoint: `runtime/skills/external-audit-orchestrator/references/mode-tb2.md`
-> Source of truth: `registry/skills/external-audit-orchestrator/references/mode-tb2.md`
-> Use this runtime file first. Follow rewritten registry links only when this runtime view points you there.
-> Consumer scope: `skill-support`
 # Mode: TB2 Audit Template
 
 Use this mode when you want an external reviewer path that is session-based, traceable, and reusable across providers.

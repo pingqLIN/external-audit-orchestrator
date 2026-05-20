@@ -1,13 +1,3 @@
----
-runtime_projection: true
-source_of_truth: registry/skills/external-audit-orchestrator/references/reference-sources.md
----
-
-> Runtime projection for consumer agents.
-> First-read entrypoint: `runtime/skills/external-audit-orchestrator/references/reference-sources.md`
-> Source of truth: `registry/skills/external-audit-orchestrator/references/reference-sources.md`
-> Use this runtime file first. Follow rewritten registry links only when this runtime view points you there.
-> Consumer scope: `skill-support`
 # Reference Sources
 
 This file records the main sources used to shape `external-audit-orchestrator` v0.1.

@@ -2,20 +2,13 @@
 name: external-audit-orchestrator
 description: Standardize development-time external audit workflows. Use when a project requires another agent or external AI service to audit changes before acceptance, or when the user wants a fixed procedure for preparing audit packets, routing reviews to Claude/Codex/web/CLI/TB2 paths, and preserving explicit source attribution for cross-project references.
 runtime_support_files: true
-runtime_projection: true
-source_of_truth: registry/skills/external-audit-orchestrator/SKILL.md
 ---
 
-> Runtime projection for consumer agents.
-> First-read entrypoint: `runtime/skills/external-audit-orchestrator/SKILL.md`
-> Source of truth: `registry/skills/external-audit-orchestrator/SKILL.md`
-> Use this runtime file first. Follow rewritten registry links only when this runtime view points you there.
-> Consumer scope: `skill`
 # External Audit Orchestrator
 
 Use this skill to turn ad hoc external review into a repeatable procedure.
 
-Package version: `0.1.3`
+Package version: `0.1.4`
 
 Release checklist: `references/release-checklist.md`
 

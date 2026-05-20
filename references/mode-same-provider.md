@@ -1,13 +1,3 @@
----
-runtime_projection: true
-source_of_truth: registry/skills/external-audit-orchestrator/references/mode-same-provider.md
----
-
-> Runtime projection for consumer agents.
-> First-read entrypoint: `runtime/skills/external-audit-orchestrator/references/mode-same-provider.md`
-> Source of truth: `registry/skills/external-audit-orchestrator/references/mode-same-provider.md`
-> Use this runtime file first. Follow rewritten registry links only when this runtime view points you there.
-> Consumer scope: `skill-support`
 # Mode: Same-Provider Parallel Or Subagent Audit
 
 Use this mode when the main development agent and the reviewer live in the same provider family.

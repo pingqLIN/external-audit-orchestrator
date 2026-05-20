@@ -1,13 +1,3 @@
----
-runtime_projection: true
-source_of_truth: registry/skills/external-audit-orchestrator/assets/web/external-audit-request.md
----
-
-> Runtime projection for consumer agents.
-> First-read entrypoint: `runtime/skills/external-audit-orchestrator/assets/web/external-audit-request.md`
-> Source of truth: `registry/skills/external-audit-orchestrator/assets/web/external-audit-request.md`
-> Use this runtime file first. Follow rewritten registry links only when this runtime view points you there.
-> Consumer scope: `skill-support`
 # External Audit Request
 
 Please perform a read-only engineering audit.

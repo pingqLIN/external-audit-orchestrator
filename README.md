@@ -1,13 +1,3 @@
----
-runtime_projection: true
-source_of_truth: registry/skills/external-audit-orchestrator/README.md
----
-
-> Runtime projection for consumer agents.
-> First-read entrypoint: `runtime/skills/external-audit-orchestrator/README.md`
-> Source of truth: `registry/skills/external-audit-orchestrator/README.md`
-> Use this runtime file first. Follow rewritten registry links only when this runtime view points you there.
-> Consumer scope: `skill-support`
 # External Audit Orchestrator
 
 [繁體中文](README.zh-TW.md)
@@ -19,7 +9,7 @@ External Audit Orchestrator turns ad hoc "please review this" handoffs into a st
 ## Features
 
 - **Audit packet builder** - captures scope, project context, git evidence, checks, questions, and reference inputs
-- **Mode-specific routing** - supports `same-provider-subagent`, `external-web`, `external-cli-mcp`, and `tb2-template`
+- **Mode-specific routing** - supports `same-provider-subagent`, `external-web`, `external-cli-mcp`, `codex-exec`, and `tb2-template`
 - **TB2 template export** - writes request artifacts for future TB2 reviewer handoff without claiming live execution
 - **Claude reviewer bundle** - exports a read-only reviewer subagent template and optional settings hook
 - **Report normalizer** - converts JSON-first or legacy Markdown reviewer output into one report shape
@@ -35,30 +25,32 @@ flowchart LR
     D --> E[Same-provider subagent]
     D --> F[External web reviewer]
     D --> G[External CLI or MCP]
-    D --> H[TB2 request template]
+    D --> H[Codex exec request]
+    D --> J[TB2 request template]
     E --> I[Raw reviewer output]
     F --> I
     G --> I
-    H --> J[Request artifact only]
+    H --> M[Request artifact only]
+    J --> M
     I --> K[normalize-audit-report.ps1]
     K --> L[Audit report]
 ```
 
 ## Installation
 
-This package is a Codex/UniText skill package. In the UniText source tree, the canonical authoring copy lives under:
+This repository is the standalone source package for the skill:
 
 ```text
-registry/skills/external-audit-orchestrator
+Q:\Projects\external-audit-orchestrator
 ```
 
-The consumer runtime projection lives under:
+Installed or projected consumer copies may live under paths such as:
 
 ```text
 runtime/skills/external-audit-orchestrator
 ```
 
-For package release, follow the checklist in [references/release-checklist.md](references/release-checklist.md). Package export is handled from the UniText repository root.
+For package release, follow the checklist in [references/release-checklist.md](references/release-checklist.md).
 
 ## Quick Start
 
@@ -66,7 +58,7 @@ For package release, follow the checklist in [references/release-checklist.md](r
 
 ```powershell
 # 1. Point to the installed skill and the project to review.
-$skillRoot = "Q:\UniText\runtime\skills\external-audit-orchestrator"
+$skillRoot = "Q:\Projects\external-audit-orchestrator"
 $targetProject = "Q:\Projects\your-project"
 
 # 2. Build a working-tree audit packet and prepare the default same-provider flow.
@@ -83,7 +75,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-exte
 ### External Web Review
 
 ```powershell
-$skillRoot = "Q:\UniText\runtime\skills\external-audit-orchestrator"
+$skillRoot = "Q:\Projects\external-audit-orchestrator"
 $targetProject = "Q:\Projects\your-project"
 
 powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-external-audit-flow.ps1" `
@@ -100,7 +92,7 @@ Copy the generated packet into the chosen web reviewer, save the raw reviewer re
 ### TB2 Template Export
 
 ```powershell
-$skillRoot = "Q:\UniText\runtime\skills\external-audit-orchestrator"
+$skillRoot = "Q:\Projects\external-audit-orchestrator"
 $targetProject = "Q:\Projects\your-project"
 
 powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-external-audit-flow.ps1" `
@@ -131,6 +123,7 @@ TB2 mode exports request JSON only unless live TB2 reviewer tools are explicitly
 | `same-provider-subagent` | Default v0.1 review path - local subagent or parallel reviewer flow | Audit packet, reviewer output, normalized report when raw output exists |
 | `external-web` | Visible, human-supervised review through a browser product | Audit packet and operator instructions; report after saved raw output |
 | `external-cli-mcp` | Stable CLI or MCP reviewer toolchains | Audit packet and operator instructions; report after captured stdout or transcript |
+| `codex-exec` | Scripted Codex reviewer request generation | Codex exec request artifacts; execution happens only when the generated runner is invoked |
 | `tb2-template` | Traceable future TB2 reviewer handoff | TB2 request JSON and manifest; no live review claim |
 
 ## Core Workflow
@@ -165,16 +158,10 @@ For a complete walkthrough, see [docs/USAGE.md](docs/USAGE.md).
 
 ## Testing
 
-Run validation from the UniText repository root:
+Run validation from this repository root:
 
 ```powershell
 .\validation\run-smoke.ps1
-```
-
-For portable or CI environments without the Codex mirror:
-
-```powershell
-.\validation\run-smoke.ps1 -SkipCodexMirror
 ```
 
 The smoke test covers parser checks, audit packet generation, report normalization, TB2 request export, Claude bundle dry-run behavior, and unified flow runner output.
@@ -191,4 +178,4 @@ This project was developed with AI assistance.
 
 ## License
 
-[MIT License](../../../LICENSE)
+MIT License

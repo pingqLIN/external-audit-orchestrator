@@ -1,13 +1,3 @@
----
-runtime_projection: true
-source_of_truth: registry/skills/external-audit-orchestrator/README.zh-TW.md
----
-
-> Runtime projection for consumer agents.
-> First-read entrypoint: `runtime/skills/external-audit-orchestrator/README.zh-TW.md`
-> Source of truth: `registry/skills/external-audit-orchestrator/README.zh-TW.md`
-> Use this runtime file first. Follow rewritten registry links only when this runtime view points you there.
-> Consumer scope: `skill-support`
 # External Audit Orchestrator
 
 [English](README.md)
@@ -19,7 +9,7 @@ External Audit Orchestrator 將臨時性的「請幫我 review」交接，整理
 ## Features
 
 - **Audit packet builder** - 擷取 scope、project context、git evidence、checks、questions 與 reference inputs
-- **Mode-specific routing** - 支援 `same-provider-subagent`、`external-web`、`external-cli-mcp`、`tb2-template`
+- **Mode-specific routing** - 支援 `same-provider-subagent`、`external-web`、`external-cli-mcp`、`codex-exec`、`tb2-template`
 - **TB2 template export** - 輸出可交給未來 TB2 reviewer 的 request artifacts，但不宣稱 live execution 已完成
 - **Claude reviewer bundle** - 匯出 read-only reviewer subagent template 與 optional settings hook
 - **Report normalizer** - 將 JSON-first 或 legacy Markdown reviewer output 轉成統一 report shape
@@ -35,30 +25,32 @@ flowchart LR
     D --> E[Same-provider subagent]
     D --> F[External web reviewer]
     D --> G[External CLI or MCP]
-    D --> H[TB2 request template]
+    D --> H[Codex exec request]
+    D --> J[TB2 request template]
     E --> I[Raw reviewer output]
     F --> I
     G --> I
-    H --> J[Request artifact only]
+    H --> M[Request artifact only]
+    J --> M
     I --> K[normalize-audit-report.ps1]
     K --> L[Audit report]
 ```
 
 ## Installation
 
-這是一個 Codex/UniText skill package。在 UniText source tree 中，canonical authoring copy 位於：
+這個 repository 是此 skill 的 standalone source package：
 
 ```text
-registry/skills/external-audit-orchestrator
+Q:\Projects\external-audit-orchestrator
 ```
 
-consumer runtime projection 位於：
+安裝或投影後的 consumer copy 可能位於：
 
 ```text
 runtime/skills/external-audit-orchestrator
 ```
 
-若要 release package，請依照 [references/release-checklist.md](references/release-checklist.md)。package export 從 UniText repository root 執行。
+若要 release package，請依照 [references/release-checklist.md](references/release-checklist.md)。
 
 ## Quick Start
 
@@ -66,7 +58,7 @@ runtime/skills/external-audit-orchestrator
 
 ```powershell
 # 1. 指定已安裝 skill 與要審查的專案。
-$skillRoot = "Q:\UniText\runtime\skills\external-audit-orchestrator"
+$skillRoot = "Q:\Projects\external-audit-orchestrator"
 $targetProject = "Q:\Projects\your-project"
 
 # 2. 建立 working-tree audit packet，並準備預設 same-provider flow。
@@ -83,7 +75,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-exte
 ### External Web Review
 
 ```powershell
-$skillRoot = "Q:\UniText\runtime\skills\external-audit-orchestrator"
+$skillRoot = "Q:\Projects\external-audit-orchestrator"
 $targetProject = "Q:\Projects\your-project"
 
 powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-external-audit-flow.ps1" `
@@ -100,7 +92,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-exte
 ### TB2 Template Export
 
 ```powershell
-$skillRoot = "Q:\UniText\runtime\skills\external-audit-orchestrator"
+$skillRoot = "Q:\Projects\external-audit-orchestrator"
 $targetProject = "Q:\Projects\your-project"
 
 powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-external-audit-flow.ps1" `
@@ -131,6 +123,7 @@ TB2 mode 只會輸出 request JSON；除非 runtime 明確提供 live TB2 review
 | `same-provider-subagent` | v0.1 預設 review path - local subagent 或 parallel reviewer flow | Audit packet；有 raw output 時可產生 normalized report |
 | `external-web` | 透過 browser product 進行可見、人工監督的 review | Audit packet 與 operator instructions；保存 raw output 後產生 report |
 | `external-cli-mcp` | 穩定 CLI 或 MCP reviewer toolchain | Audit packet 與 operator instructions；保存 stdout/transcript 後產生 report |
+| `codex-exec` | 產生 scripted Codex reviewer request | Codex exec request artifacts；只有執行產出的 runner 才代表 reviewer execution |
 | `tb2-template` | 可追蹤的未來 TB2 reviewer handoff | TB2 request JSON 與 manifest；不宣稱 live review |
 
 ## Core Workflow
@@ -165,16 +158,10 @@ stateDiagram-v2
 
 ## Testing
 
-從 UniText repository root 執行 validation：
+從此 repository root 執行 validation：
 
 ```powershell
 .\validation\run-smoke.ps1
-```
-
-在沒有 Codex mirror 的 portable 或 CI 環境：
-
-```powershell
-.\validation\run-smoke.ps1 -SkipCodexMirror
 ```
 
 smoke test 會涵蓋 parser checks、audit packet generation、report normalization、TB2 request export、Claude bundle dry-run behavior 與 unified flow runner output。
@@ -191,4 +178,4 @@ This project was developed with AI assistance.
 
 ## License
 
-[MIT License](../../../LICENSE)
+MIT License

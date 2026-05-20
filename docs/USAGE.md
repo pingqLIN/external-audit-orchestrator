@@ -1,13 +1,3 @@
----
-runtime_projection: true
-source_of_truth: registry/skills/external-audit-orchestrator/docs/USAGE.md
----
-
-> Runtime projection for consumer agents.
-> First-read entrypoint: `runtime/skills/external-audit-orchestrator/docs/USAGE.md`
-> Source of truth: `registry/skills/external-audit-orchestrator/docs/USAGE.md`
-> Use this runtime file first. Follow rewritten registry links only when this runtime view points you there.
-> Consumer scope: `skill-support`
 # External Audit Orchestrator Usage Guide
 
 [繁體中文](USAGE.zh-TW.md)
@@ -33,6 +23,7 @@ Prefer the smallest scope that still contains the real risk. A narrow packet is 
 | `same-provider-subagent` | A local Codex or Claude reviewer path is available | Reviewer returns raw output |
 | `external-web` | The user wants visible browser-based review | Raw web response is saved locally |
 | `external-cli-mcp` | A stable reviewer CLI or MCP tool exists | stdout or transcript is captured |
+| `codex-exec` | A scripted Codex reviewer request is desired | Request artifacts are exported; execution is explicit |
 | `tb2-template` | The goal is future TB2 handoff | Request JSON is exported |
 
 Do not treat `tb2-template` as a completed audit. It creates handoff artifacts only.
@@ -40,7 +31,7 @@ Do not treat `tb2-template` as a completed audit. It creates handoff artifacts o
 ## 3. Build A Packet
 
 ```powershell
-$skillRoot = "Q:\UniText\runtime\skills\external-audit-orchestrator"
+$skillRoot = "Q:\Projects\external-audit-orchestrator"
 $targetProject = "Q:\Projects\your-project"
 
 powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\build-audit-packet.ps1" `
@@ -69,7 +60,7 @@ The generated packet includes:
 Use the unified runner when you want one command to build the packet and prepare the selected review path.
 
 ```powershell
-$skillRoot = "Q:\UniText\runtime\skills\external-audit-orchestrator"
+$skillRoot = "Q:\Projects\external-audit-orchestrator"
 $targetProject = "Q:\Projects\your-project"
 
 powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-external-audit-flow.ps1" `
@@ -149,18 +140,29 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\normaliz
 
 The report should include findings ordered by severity, assumptions, reference inputs, disposition, and the exact next action.
 
-## 8. Release Validation
+## 8. Export Codex Exec Request
 
-Before publishing or installing the package outside the repository, run the smoke test from the UniText root.
+Use this path when the reviewer should be Codex in a scripted or CI-style workflow.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-external-audit-flow.ps1" `
+  -SkillRoot $skillRoot `
+  -TargetProject $targetProject `
+  -Mode codex-exec `
+  -ScopeType WorkingTree `
+  -StartupGateAnswer Y `
+  -Summary "Export a Codex exec reviewer request." `
+  -Apply
+```
+
+The flow exports request artifacts. A completed review requires invoking the generated runner, saving the raw output, and normalizing it with `-RawReviewPath`.
+
+## 9. Release Validation
+
+Before publishing or installing the package outside the repository, run the smoke test from this repository root.
 
 ```powershell
 .\validation\run-smoke.ps1
-```
-
-If the Codex mirror is unavailable:
-
-```powershell
-.\validation\run-smoke.ps1 -SkipCodexMirror
 ```
 
 Also check that generated smoke artifacts are not staged and that `README.md`, `README.zh-TW.md`, and this guide still match the current scripts and references.

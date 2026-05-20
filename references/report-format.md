@@ -1,13 +1,3 @@
----
-runtime_projection: true
-source_of_truth: registry/skills/external-audit-orchestrator/references/report-format.md
----
-
-> Runtime projection for consumer agents.
-> First-read entrypoint: `runtime/skills/external-audit-orchestrator/references/report-format.md`
-> Source of truth: `registry/skills/external-audit-orchestrator/references/report-format.md`
-> Use this runtime file first. Follow rewritten registry links only when this runtime view points you there.
-> Consumer scope: `skill-support`
 # Report Format
 
 Every completed audit should be normalized into this report structure.
@@ -23,6 +13,7 @@ State one:
 - same-provider-subagent
 - external-web
 - external-cli-mcp
+- codex-exec
 - tb2-template
 
 ### Scope

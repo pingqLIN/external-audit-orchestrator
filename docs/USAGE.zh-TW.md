@@ -1,13 +1,3 @@
----
-runtime_projection: true
-source_of_truth: registry/skills/external-audit-orchestrator/docs/USAGE.zh-TW.md
----
-
-> Runtime projection for consumer agents.
-> First-read entrypoint: `runtime/skills/external-audit-orchestrator/docs/USAGE.zh-TW.md`
-> Source of truth: `registry/skills/external-audit-orchestrator/docs/USAGE.zh-TW.md`
-> Use this runtime file first. Follow rewritten registry links only when this runtime view points you there.
-> Consumer scope: `skill-support`
 # External Audit Orchestrator 使用教學
 
 [English](USAGE.md)
@@ -33,6 +23,7 @@ source_of_truth: registry/skills/external-audit-orchestrator/docs/USAGE.zh-TW.md
 | `same-provider-subagent` | 可使用本機 Codex 或 Claude reviewer path | reviewer 回傳 raw output |
 | `external-web` | 使用者想要可見的 browser-based review | raw web response 已保存到本機 |
 | `external-cli-mcp` | 已有穩定 reviewer CLI 或 MCP tool | stdout 或 transcript 已保存 |
+| `codex-exec` | 需要 scripted Codex reviewer request | 匯出 request artifacts；execution 必須明確執行 |
 | `tb2-template` | 目標是未來 TB2 handoff | request JSON 已輸出 |
 
 不要把 `tb2-template` 視為完成 audit。它只建立 handoff artifacts。
@@ -40,7 +31,7 @@ source_of_truth: registry/skills/external-audit-orchestrator/docs/USAGE.zh-TW.md
 ## 3. 建立 Packet
 
 ```powershell
-$skillRoot = "Q:\UniText\runtime\skills\external-audit-orchestrator"
+$skillRoot = "Q:\Projects\external-audit-orchestrator"
 $targetProject = "Q:\Projects\your-project"
 
 powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\build-audit-packet.ps1" `
@@ -69,7 +60,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\build-au
 如果你希望一個指令完成 packet build 與 review path 準備，使用 unified runner。
 
 ```powershell
-$skillRoot = "Q:\UniText\runtime\skills\external-audit-orchestrator"
+$skillRoot = "Q:\Projects\external-audit-orchestrator"
 $targetProject = "Q:\Projects\your-project"
 
 powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-external-audit-flow.ps1" `
@@ -149,18 +140,29 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\normaliz
 
 report 應包含依 severity 排序的 findings、assumptions、reference inputs、disposition，以及明確 next action。
 
-## 8. Release Validation
+## 8. 匯出 Codex Exec Request
 
-在將 package 發布或安裝到 repo 外之前，從 UniText root 執行 smoke test。
+當 reviewer 應使用 Codex 的 scripted 或 CI-style workflow 時，使用這條路徑。
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-external-audit-flow.ps1" `
+  -SkillRoot $skillRoot `
+  -TargetProject $targetProject `
+  -Mode codex-exec `
+  -ScopeType WorkingTree `
+  -StartupGateAnswer Y `
+  -Summary "Export a Codex exec reviewer request." `
+  -Apply
+```
+
+這個 flow 會匯出 request artifacts。完成 review 仍需要執行產出的 runner、保存 raw output，並用 `-RawReviewPath` 正規化。
+
+## 9. Release Validation
+
+在將 package 發布或安裝到 repo 外之前，從此 repository root 執行 smoke test。
 
 ```powershell
 .\validation\run-smoke.ps1
-```
-
-如果 Codex mirror 不可用：
-
-```powershell
-.\validation\run-smoke.ps1 -SkipCodexMirror
 ```
 
 同時確認 generated smoke artifacts 沒有被 staged，且 `README.md`、`README.zh-TW.md` 與這份教學仍符合目前 scripts 與 references。

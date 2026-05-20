@@ -47,5 +47,5 @@ Related v0.1.4 follow-up hardening:
 
 - Escape `CodexCommand` as a PowerShell single-quoted literal when generating
   `run-codex-exec-audit.ps1`.
-- Add smoke coverage for `run-external-audit-flow.ps1 -Mode codex-exec`.
+- Keep smoke coverage for `run-external-audit-flow.ps1 -Mode codex-exec`.
 - Tighten the Codex audit schema for `reference_inputs_used`.

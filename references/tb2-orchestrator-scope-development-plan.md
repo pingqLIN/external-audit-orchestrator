@@ -1,13 +1,3 @@
----
-runtime_projection: true
-source_of_truth: registry/skills/external-audit-orchestrator/references/tb2-orchestrator-scope-development-plan.md
----
-
-> Runtime projection for consumer agents.
-> First-read entrypoint: `runtime/skills/external-audit-orchestrator/references/tb2-orchestrator-scope-development-plan.md`
-> Source of truth: `registry/skills/external-audit-orchestrator/references/tb2-orchestrator-scope-development-plan.md`
-> Use this runtime file first. Follow rewritten registry links only when this runtime view points you there.
-> Consumer scope: `skill-support`
 # TB2 Orchestrator Scope Development Plan
 
 ## Summary
