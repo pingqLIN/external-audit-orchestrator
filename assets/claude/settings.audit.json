@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell -NoProfile -Command \"Write-Host '[audit] code-reviewer finished; verify findings were normalized into the main report.'\""
+            "command": "pwsh -NoProfile -Command \"Write-Host '[audit] code-reviewer finished; verify findings were normalized into the main report.'\""
           }
         ]
       }

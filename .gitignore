@@ -1,0 +1,12 @@
+# Local audit packets, reviewer output, and operator policy
+.audit/
+
+# Browser automation artifacts
+.playwright-cli/
+
+# Recoverable deletion and local-only maintainer notes
+.del/
+docs/local/
+
+# Generated replacement backups
+*.bak-*

@@ -6,7 +6,9 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$TargetProject,
 
-    [switch]$Apply
+    [switch]$Apply,
+
+    [switch]$ForceOverwriteReviewer
 )
 
 Set-StrictMode -Version Latest
@@ -137,6 +139,21 @@ if (-not (Test-Path -LiteralPath $sourceSettings)) {
     throw "Missing settings asset: $sourceSettings"
 }
 
+foreach ($destination in @($targetReviewer, $targetSettings)) {
+    & (Join-Path -Path $PSScriptRoot -ChildPath "ensure-safe-output-destination.ps1") `
+        -ProjectPath $resolvedTargetProject `
+        -DestinationPath $destination `
+        -AllowTrackedDestination `
+        -AllowExistingFile
+}
+
+$reviewerCollision = $false
+if (Test-Path -LiteralPath $targetReviewer) {
+    $sourceReviewerHash = (Get-FileHash -LiteralPath $sourceReviewer -Algorithm SHA256).Hash
+    $targetReviewerHash = (Get-FileHash -LiteralPath $targetReviewer -Algorithm SHA256).Hash
+    $reviewerCollision = $sourceReviewerHash -ne $targetReviewerHash
+}
+
 $incomingSettings = Read-JsonObject -Path $sourceSettings
 $existingSettings = Read-JsonObject -Path $targetSettings
 
@@ -168,6 +185,8 @@ $plan = @(
     "- target_reviewer: $targetReviewer",
     "- target_settings: $targetSettings",
     "- mode: $modeLabel",
+    "- reviewer_collision: $reviewerCollision",
+    "- force_overwrite_reviewer: $ForceOverwriteReviewer",
     "- action: copy reviewer asset",
     "- action: merge hooks.SubagentStop into settings.json"
 )
@@ -180,8 +199,20 @@ if (-not $Apply) {
     return
 }
 
+if ($reviewerCollision -and -not $ForceOverwriteReviewer) {
+    throw "Reviewer file already exists with different content: $targetReviewer. Re-run with -ForceOverwriteReviewer to preserve a timestamped backup and replace it."
+}
+
 New-Item -ItemType Directory -Force -Path $targetAgentsDir | Out-Null
-Copy-Item -LiteralPath $sourceReviewer -Destination $targetReviewer -Force
+if ($reviewerCollision) {
+    $backupPath = $targetReviewer + ".bak-" + (Get-Date -Format "yyyyMMdd-HHmmss")
+    Copy-Item -LiteralPath $targetReviewer -Destination $backupPath
+    Write-Output "Reviewer backup: $backupPath"
+}
+
+if (-not (Test-Path -LiteralPath $targetReviewer) -or $reviewerCollision) {
+    Copy-Item -LiteralPath $sourceReviewer -Destination $targetReviewer -Force
+}
 [System.IO.File]::WriteAllText($targetSettings, $mergedSettingsJson + [Environment]::NewLine, [System.Text.Encoding]::UTF8)
 
 Write-Output ""

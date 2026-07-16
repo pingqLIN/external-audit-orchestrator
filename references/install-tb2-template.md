@@ -42,7 +42,7 @@ Exporting request JSON is not proof that a reviewer ran. A completed audit also 
 ## Suggested export command
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\export-tb2-audit-request.ps1 `
+pwsh -NoProfile -File .\scripts\export-tb2-audit-request.ps1 `
   -SkillRoot <skill-root>\external-audit-orchestrator `
   -TargetProject <repo-path> `
   -AuditPacketPath <repo-path>\audit-packet.md
@@ -51,7 +51,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\export-tb2-audit-r
 Apply only after review:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\export-tb2-audit-request.ps1 `
+pwsh -NoProfile -File .\scripts\export-tb2-audit-request.ps1 `
   -SkillRoot <skill-root>\external-audit-orchestrator `
   -TargetProject <repo-path> `
   -AuditPacketPath <repo-path>\audit-packet.md `
@@ -61,7 +61,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\export-tb2-audit-r
 Export a single reviewer request:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\export-tb2-audit-request.ps1 `
+pwsh -NoProfile -File .\scripts\export-tb2-audit-request.ps1 `
   -SkillRoot <skill-root>\external-audit-orchestrator `
   -TargetProject <repo-path> `
   -AuditPacketPath <repo-path>\audit-packet.md `

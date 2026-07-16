@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "overrides": {
+    "external-cli-mcp-generic": "enabled",
+    "tb2-template": "disabled"
+  }
+}

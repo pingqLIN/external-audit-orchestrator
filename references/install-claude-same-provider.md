@@ -27,7 +27,7 @@ Only write files when `-Apply` is explicitly provided.
 ## Suggested export command
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\export-claude-reviewer-bundle.ps1 `
+pwsh -NoProfile -File .\scripts\export-claude-reviewer-bundle.ps1 `
   -SkillRoot <skill-root>\external-audit-orchestrator `
   -TargetProject <repo-path>
 ```
@@ -35,7 +35,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\export-claude-revi
 Apply only after review:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\export-claude-reviewer-bundle.ps1 `
+pwsh -NoProfile -File .\scripts\export-claude-reviewer-bundle.ps1 `
   -SkillRoot <skill-root>\external-audit-orchestrator `
   -TargetProject <repo-path> `
   -Apply

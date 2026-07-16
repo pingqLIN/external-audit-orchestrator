@@ -1,6 +1,6 @@
 # Reference Sources
 
-This file records the main sources used to shape `external-audit-orchestrator` v0.1.
+This file records the main sources used to shape `external-audit-orchestrator`.
 
 Repeat these citations in user-facing audit outputs when they materially affect the audit mode, recommendation, or wording.
 

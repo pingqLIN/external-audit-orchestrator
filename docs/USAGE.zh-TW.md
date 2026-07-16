@@ -4,11 +4,13 @@
 
 這份教學說明如何在本機開發 session 中使用 External Audit Orchestrator。
 
+Runtime requirement：PowerShell 7（`pwsh`）；不支援 Windows PowerShell 5.1。
+
 ## 1. 選擇 Review Scope
 
 | Scope Type | 使用時機 | 必要值 |
 |---|---|---|
-| `WorkingTree` | 審查目前所有 unstaged 與 staged changes | 無 |
+| `WorkingTree` | 審查 staged 與 unstaged tracked changes；列出 untracked 名稱但不自動嵌入內容 | 無 |
 | `Staged` | commit 前只審查 staged changes | 無 |
 | `CommitRange` | 審查歷史範圍或 branch range | `base..head` |
 | `Path` | 只審查特定 folder 或 file surface | 相對路徑，例如 `src/auth` |
@@ -31,17 +33,16 @@
 ## 3. 建立 Packet
 
 ```powershell
-$skillRoot = "Q:\Projects\external-audit-orchestrator"
-$targetProject = "Q:\Projects\your-project"
+$skillRoot = "C:\path\to\external-audit-orchestrator"
+$targetProject = "C:\path\to\your-project"
 
-powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\build-audit-packet.ps1" `
+pwsh -NoProfile -File "$skillRoot\scripts\build-audit-packet.ps1" `
   -ProjectPath $targetProject `
   -ScopeType WorkingTree `
   -Summary "Review the current working tree before acceptance." `
-  -Question "Are there blocking bugs or regressions?" `
-  -Question "Are tests or rollback notes missing?" `
+  -Question @("Are there blocking bugs or regressions?", "Are tests or rollback notes missing?") `
   -Check "npm test passed locally." `
-  -Reference "local: Q:\Projects\reference-project - consulted for reviewer packet shape"
+  -Reference "local-project|C:\path\to\reference-project|consulted for reviewer packet shape"
 ```
 
 產出的 packet 會包含：
@@ -60,23 +61,27 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\build-au
 如果你希望一個指令完成 packet build 與 review path 準備，使用 unified runner。
 
 ```powershell
-$skillRoot = "Q:\Projects\external-audit-orchestrator"
-$targetProject = "Q:\Projects\your-project"
+$skillRoot = "C:\path\to\external-audit-orchestrator"
+$targetProject = "C:\path\to\your-project"
 
-powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-external-audit-flow.ps1" `
+pwsh -NoProfile -File "$skillRoot\scripts\run-external-audit-flow.ps1" `
   -SkillRoot $skillRoot `
   -TargetProject $targetProject `
   -Mode same-provider-subagent `
+  -SameProvider claude `
   -ScopeType WorkingTree `
   -Summary "Review the current implementation batch." `
-  -Question "Are there any P0/P1 bugs?" `
-  -Question "Is the validation evidence sufficient?"
+  -Question @("Are there any P0/P1 bugs?", "Is the validation evidence sufficient?")
 ```
 
 如果 reviewer output 稍後才產生，先保存成 local file，再正規化：
 
+使用 `-SameProvider codex` 可為 parallel Codex reviewer 準備 packet，而不會匯出 Claude assets。若需要 generated non-interactive runner，請使用獨立的 `codex-exec` mode。
+
+若已有不同內容的 `.claude/agents/code-reviewer.md`，`-Apply` 會停止而不覆寫。`-ForceOverwriteReviewer` 是明確 replacement gate，且會先保留 timestamped backup。
+
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-external-audit-flow.ps1" `
+pwsh -NoProfile -File "$skillRoot\scripts\run-external-audit-flow.ps1" `
   -SkillRoot $skillRoot `
   -TargetProject $targetProject `
   -Mode same-provider-subagent `
@@ -90,10 +95,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-exte
 當 review 必須可見且由人監督時，使用這條路徑。
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-external-audit-flow.ps1" `
+pwsh -NoProfile -File "$skillRoot\scripts\run-external-audit-flow.ps1" `
   -SkillRoot $skillRoot `
   -TargetProject $targetProject `
   -Mode external-web `
+  -AuditId external-web-chatgpt `
   -ScopeType Path `
   -ScopeValue "src/auth" `
   -Summary "Prepare a web reviewer packet for the auth changes."
@@ -107,29 +113,32 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-exte
 4. 將 raw response 存在 target project，例如 `.audit/raw-review.md`。
 5. 用 `-RawReviewPath` 正規化保存下來的 response。
 
+External web mode 必須提供 `-AuditId`，避免某個 provider disabled 時因其他 web route 仍 enabled 而被繞過。
+
 ## 6. 匯出 TB2 Request Template
 
 當你需要可追蹤、供未來 TB2 reviewer 執行的 request artifacts 時，使用 TB2 template mode。
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-external-audit-flow.ps1" `
+pwsh -NoProfile -File "$skillRoot\scripts\run-external-audit-flow.ps1" `
   -SkillRoot $skillRoot `
   -TargetProject $targetProject `
   -Mode tb2-template `
+  -AllowDisabledAuditPath `
   -ScopeType CommitRange `
   -ScopeValue "main..HEAD" `
   -Summary "Export TB2 request artifacts for branch review." `
   -Apply
 ```
 
-預設 request 只引用 packet path 與 `packet_sha256`，不會嵌入完整 packet。只有在 operator 接受敏感內容風險時，才使用 embedded transport。
+TB2 在 registry 預設 disabled。`-AllowDisabledAuditPath` 是明確的 preparation-only override；若 project 應持續啟用該 route，請用 `set-audit-path-state.ps1`。Request 只引用 packet path 與 `packet_sha256`，不會嵌入完整 packet。只有在 operator 接受敏感內容風險時，才使用 embedded transport。
 
 ## 7. 直接正規化 Reviewer Output
 
 如果你已經有 raw reviewer output，可以直接執行 normalizer。
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\normalize-audit-report.ps1" `
+pwsh -NoProfile -File "$skillRoot\scripts\normalize-audit-report.ps1" `
   -RawReviewPath "$targetProject\.audit\raw-review.json" `
   -AuditMode same-provider-subagent `
   -ProjectPath $targetProject `
@@ -145,7 +154,7 @@ report 應包含依 severity 排序的 findings、assumptions、reference inputs
 當 reviewer 應使用 Codex 的 scripted 或 CI-style workflow 時，使用這條路徑。
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-external-audit-flow.ps1" `
+pwsh -NoProfile -File "$skillRoot\scripts\run-external-audit-flow.ps1" `
   -SkillRoot $skillRoot `
   -TargetProject $targetProject `
   -Mode codex-exec `
@@ -155,7 +164,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-exte
   -Apply
 ```
 
-這個 flow 會匯出 request artifacts。完成 review 仍需要執行產出的 runner、保存 raw output，並用 `-RawReviewPath` 正規化。
+這個 flow 會匯出 request artifacts。完成 review 仍需要執行產出的 runner、保存 raw output，並以 `-RawReviewPath` 加上 `-PacketPath` 提供原始 trusted `.audit` packet path（直接執行 normalizer 時使用 `-ExpectedPacketPath`）來正規化。
 
 ## 9. Release Validation
 
@@ -166,3 +175,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skillRoot\scripts\run-exte
 ```
 
 同時確認 generated smoke artifacts 沒有被 staged，且 `README.md`、`README.zh-TW.md` 與這份教學仍符合目前 scripts 與 references。
+
+## 10. 探索與控制 Audit Paths
+
+開啟 `catalog/index.html`，即可依 path、provider、service、mode 或 capability 搜尋 registered audit routes。Route switch 保存於 browser local state，並可匯出 `audit-paths.json` policy file。
+
+Command-line discovery 與 local project policy：
+
+```powershell
+.\scripts\get-audit-catalog.ps1 -Search "OpenAI" -EnabledOnly
+
+.\scripts\set-audit-path-state.ps1 `
+  -TargetProject $targetProject `
+  -AuditId tb2-template `
+  -State enabled `
+  -Apply
+```
+
+詳見 [可擴充 Audit Path 架構](AUDIT_PATH_ARCHITECTURE.zh-tw.md) 與 [Audit Catalog UI](AUDIT_CATALOG_UI.zh-tw.md)。

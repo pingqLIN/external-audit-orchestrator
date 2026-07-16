@@ -8,7 +8,9 @@ runtime_support_files: true
 
 Use this skill to turn ad hoc external review into a repeatable procedure.
 
-Package version: `0.1.4`
+Package version: `0.2.0`
+
+Runtime requirement: PowerShell 7 (`pwsh`).
 
 Release checklist: `references/release-checklist.md`
 
@@ -32,7 +34,7 @@ Read [references/source-attribution-policy.md](references/source-attribution-pol
 Read [references/install-claude-same-provider.md](references/install-claude-same-provider.md) when the chosen mode is Claude Code same-provider audit.
 Read [references/install-tb2-template.md](references/install-tb2-template.md) when the chosen mode is TB2 template export.
 Read [references/mode-codex-exec.md](references/mode-codex-exec.md) when the chosen mode is Codex non-interactive audit.
-Read [references/tb2-orchestrator-scope-development-plan.md](references/tb2-orchestrator-scope-development-plan.md) when changing the TB2 request/export/normalization contract.
+Read [references/tb2-orchestrator-contract.md](references/tb2-orchestrator-contract.md) when changing the TB2 request/export/normalization contract.
 
 ## Audit modes
 
@@ -64,7 +66,7 @@ Choose one mode only unless the user explicitly wants comparison across multiple
    - Prefer [scripts/run-external-audit-flow.ps1](scripts/run-external-audit-flow.ps1) when you want one entrypoint for packet build plus mode-specific export
 
 3. Choose the review path.
-   - Same-provider if the user wants the most stable v0.1 path
+   - Same-provider if the user wants the most stable default path
    - Codex exec if the reviewer should be Codex in a scripted or CI-style workflow
    - Web if the user wants visible human-supervised review
    - CLI/MCP if the user already has an external toolchain
@@ -83,6 +85,16 @@ Choose one mode only unless the user explicitly wants comparison across multiple
    - `escalate-to-human`
    - `archive-only`
 
+## Audit path registry and control surface
+
+- Canonical path inventory: [registry/audits.json](registry/audits.json)
+- Registry schema: [registry/audit-catalog.schema.json](registry/audit-catalog.schema.json)
+- Search and effective-state query: [scripts/get-audit-catalog.ps1](scripts/get-audit-catalog.ps1)
+- Dry-run-first local state changes: [scripts/set-audit-path-state.ps1](scripts/set-audit-path-state.ps1)
+- Searchable operator page: [catalog/index.html](catalog/index.html)
+
+Use the registry before adding another provider branch. Keep discovery metadata and policy defaults in the registry, provider behavior in a path adapter, and reviewer output in the canonical result contract.
+
 ## Assets
 
 - Claude reviewer subagent template:
@@ -95,8 +107,6 @@ Choose one mode only unless the user explicitly wants comparison across multiple
   [assets/codex/audit-report.schema.json](assets/codex/audit-report.schema.json)
 - Web prompt template:
   [assets/web/external-audit-request.md](assets/web/external-audit-request.md)
-- TB2 request template:
-  [assets/tb2/tb2-audit-request.template.json](assets/tb2/tb2-audit-request.template.json)
 
 ## Script
 
@@ -114,10 +124,17 @@ Choose one mode only unless the user explicitly wants comparison across multiple
   [scripts/export-tb2-audit-request.ps1](scripts/export-tb2-audit-request.ps1)
 - Unified flow runner:
   [scripts/run-external-audit-flow.ps1](scripts/run-external-audit-flow.ps1)
+- Audit catalog query:
+  [scripts/get-audit-catalog.ps1](scripts/get-audit-catalog.ps1)
+- Audit path state manager:
+  [scripts/set-audit-path-state.ps1](scripts/set-audit-path-state.ps1)
+- Browser data exporter:
+  [scripts/export-audit-catalog-data.ps1](scripts/export-audit-catalog-data.ps1)
 
-## v0.1 guardrails
+## Maturity guardrails
 
 - Prefer same-provider or web-manual mode first.
+- For external-web delivery, do not treat an open browser window as an executable reviewer path unless the runtime can control that exact authenticated provider context and the requested model is selectable.
 - Prefer `codex-exec` over TB2 `codex` when the reviewer should be Codex and the operator wants non-interactive automation.
 - Treat TB2 `claude` and `codex` profiles as reusable templates, not fully proven production reviewers, until the user validates those profiles in their real runtime.
 - Treat TB2 mode in this skill as request artifact export unless live TB2 reviewer tools are explicitly available in the runtime.

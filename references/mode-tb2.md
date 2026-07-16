@@ -59,9 +59,9 @@ Generated request JSON is an execution handoff artifact. It is not evidence that
 
 The default request uses `packet_path` and `packet_sha256` rather than embedding the full audit packet in the prompt. Embedded packet transport should be explicit operator opt-in because audit packets can contain diffs, local paths, and other sensitive project context.
 
-## Recommended asset
+## Canonical request generator
 
-Use [../assets/tb2/tb2-audit-request.template.json](../assets/tb2/tb2-audit-request.template.json) as the starting request shape.
+The exporter constructs the request from typed PowerShell objects and serializes it with `ConvertTo-Json`; there is no independent placeholder template to drift from the executable contract.
 Use [install-tb2-template.md](install-tb2-template.md) for the dry-run export path.
 Use [../scripts/export-tb2-audit-request.ps1](../scripts/export-tb2-audit-request.ps1) to materialize the request into a target project.
 
@@ -71,6 +71,6 @@ Use [../scripts/export-tb2-audit-request.ps1](../scripts/export-tb2-audit-reques
 - traceable long-running reviewer session
 - future audit template library work
 
-## Not preferred for v0.1
+## Not preferred as the default
 
-Do not make this the default v0.1 execution path until real reviewer profile validation exists for the intended provider CLI.
+Do not make this the default execution path until real reviewer profile validation exists for the intended provider CLI.

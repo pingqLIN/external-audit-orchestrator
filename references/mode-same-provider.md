@@ -2,7 +2,7 @@
 
 Use this mode when the main development agent and the reviewer live in the same provider family.
 
-This is the preferred `v0.1` path.
+This is the preferred default path.
 
 ## Why this mode
 
@@ -25,6 +25,8 @@ Template assets in this skill:
 - [../assets/claude/code-reviewer.md](../assets/claude/code-reviewer.md)
 - [../assets/claude/settings.audit.json](../assets/claude/settings.audit.json)
 - [../scripts/export-claude-reviewer-bundle.ps1](../scripts/export-claude-reviewer-bundle.ps1)
+
+The bundled reviewer exposes only `Read`, `Grep`, and `Glob`; Bash is intentionally unavailable. Parent-session permission policy still applies, so installation does not override a more permissive parent configuration.
 
 ### Codex
 

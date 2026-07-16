@@ -17,7 +17,7 @@ Use flat bullets:
 
 - `local-project`: `<path>` - `<reason>`
 - `official-doc`: `<url>` - `<reason>`
-- `public-skill`: `<url or repo>` - `<reason>`
+- `external-repo`: `<url or repo>` - `<reason>`
 
 ## Good examples
 

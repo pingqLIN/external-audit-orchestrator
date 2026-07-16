@@ -10,11 +10,19 @@ same-provider-subagent
 - scope:
 - reviewed_at:
 
+## Reviewer Status
+
+- reviewer_id:
+- role:
+- status:
+- request_id:
+- result_path:
+
 ## Reference Inputs
 
 - local-project:
 - official-doc:
-- public-skill:
+- external-repo:
 
 ## Findings
 

@@ -1,5 +1,7 @@
 # Mode: External Web Audit
 
+[繁體中文](mode-web-manual.zh-tw.md)
+
 Use this mode when the user wants visible, human-supervised review through a browser product such as ChatGPT or Gemini.
 
 This is the safest fallback when automation boundaries are unclear.
@@ -17,6 +19,19 @@ This is the safest fallback when automation boundaries are unclear.
 3. ask for read-only findings only
 4. copy the response back into the project note or audit report
 5. normalize the findings into the standard report format
+
+## Automation boundary checks
+
+When the operator asks an agent to paste packets into Gemini, Claude, ChatGPT, or another browser product, verify the execution path before sending any packet:
+
+1. Confirm the automation tool can control the exact browser context that is logged in to the target provider.
+2. Confirm the requested model or mode is selectable before typing or submitting the packet.
+3. Treat a disabled model selector, login wall, CAPTCHA, MFA prompt, or browser safety prompt as a blocker.
+4. Treat a visible browser window as insufficient by itself; the active tool must control the exact authenticated context.
+5. Treat authentication errors or missing profile credentials as tooling blockers, not as evidence that no login is required.
+6. Before using a named browser-automation skill or adapter, verify that its required runtime tools are actually available.
+7. Do not send the packet to a fallback model, temporary unauthenticated browser profile, or default free model just to make progress.
+8. After a successful submission, save the raw response locally before normalization.
 
 ## Required safeguards
 

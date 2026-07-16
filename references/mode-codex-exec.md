@@ -14,7 +14,7 @@ If this mode is selected, cite the relevant sources in the final audit report:
 
 - `https://developers.openai.com/codex/noninteractive`
 - `https://developers.openai.com/codex/cli/reference`
-- `Q:\Projects\tb2-claude-subagent-workflow\docs\platform-baseline-matrix.md`
+- `<tb2-project-root>\docs\platform-baseline-matrix.md`
 
 ## Procedure
 
@@ -23,6 +23,8 @@ If this mode is selected, cite the relevant sources in the final audit report:
 3. review the generated runner before executing it
 4. run the generated runner only when the operator is ready to spend a Codex run
 5. normalize the final response into the standard audit report if needed
+
+The generated runner uses a read-only sandbox and passes `--ephemeral` by default. This prevents Codex session rollout files from being persisted to the local disk; it does not constrain provider-side processing, telemetry, or retention to `.audit/`. External-service privacy remains subject to the applicable provider policy and explicit operator approval. Removing `--ephemeral` additionally permits local rollout persistence and is an explicit storage decision.
 
 ## Recommended asset
 
